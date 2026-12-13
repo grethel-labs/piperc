@@ -49,12 +49,15 @@ the selected profile MUST supply an enforceable bound.
 | `goal` | `fastest`, `cheapest`, `feedback`, `balanced` | `fastest` |
 | `horizon_s` | positive feedback horizon in seconds | 120 |
 | `failure` | `collect`, `stop` or `cancel` | `collect` |
-| `scope` | `full` or `affected` | `full` |
+| `scope` | `full`, `changed` or `affected` | `full` |
+| `granularity` | `file` or `component` for selective scopes only | `component` when selective |
+| `depth` | Positive integer or `transitive` for `affected` only | `transitive` when affected |
 | `trusted` | requires verified protected context | `false` |
 | `max_parallel` | positive run-wide concurrency limit | sum of pool slots |
 | `deadline_s` | positive modeled completion limit | unbounded |
 | `budget_micros` | positive cost limit in profile currency millionths | unbounded |
 
+See [change selection](11-impact.md) for override precedence and protected gates.
 Trust is supplied by the host. A source declaration can require trust but cannot grant it.
 Each event selects exactly one scenario. An unmatched event is out of scope.
 A missing event mapping on a selected backend is an error.
@@ -89,6 +92,7 @@ that restricts applicability. Omission selects all scenarios. An optional positi
 | `cpu_millis`, `memory_mib` | Positive per-instance reservations, otherwise profile defaults |
 | `timeout_s` | Positive per-attempt limit. Otherwise a finite profile default is required |
 | `retries` | Additional infrastructure attempts from 0 through 5. Default 0 |
+| `test_plan` | `native`, `partition` or `verified` for a [test adapter](12-test-compiler.md). Omit to keep the adapter default |
 | `shards` | Positive count or `auto`. Default 1 |
 | `max_shards` | Positive upper bound required with `auto` and forbidden otherwise |
 | `matrix id` | Child block with a nonempty list of distinct nonempty strings in `values` |

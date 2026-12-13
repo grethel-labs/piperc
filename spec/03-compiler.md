@@ -52,6 +52,7 @@ declare its output non-reproducible.
 
 ## Change impact
 
+[Change selection](11-impact.md) defines depth, granularity and policy widening.
 A detector supplies components, files read, generated files, build dependencies
 and uncertain edges. For `affected` start from all modified, added, deleted
 and both sides of renamed paths against the scenario base. Map changes to
@@ -75,7 +76,7 @@ and failure traces. Each applied rule records its evidence and source mapping.
 | Remove an edge | Remaining paths imply the same predicate on every outcome |
 | Share a build | Inputs, toolchain, trust, platform, isolation and output semantics are equivalent |
 | Fuse jobs | Preserve per-job verdicts, cleanup, timeout, cancellation and authorization boundaries |
-| Split tests | Partitions cover the manifest exactly once and respect fixtures and resource locks |
+| [Split tests](12-test-compiler.md) | Partitions cover the manifest exactly once and respect fixtures and resource locks |
 | Reorder | No data, side effect, capacity or required reporting order is violated |
 | Substitute a tool | Every required rule and output contract remains covered |
 | Reuse results | An authorized producer and unexpired matching evidence exist |

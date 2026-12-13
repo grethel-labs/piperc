@@ -18,6 +18,8 @@ The example checker covers a documented subset of the contracts.
 | [08 · Interfaces](08-interfaces.md) | How the CLI, API, MCP, editor and optional coordinator interact |
 | [09 · Operational scenarios](09-scenarios.md) | How the model works for monorepos, incidents, migrations and releases |
 | [10 · Conformance](10-conformance.md) | Which observable outcomes must be tested |
+| [11 · Change selection](11-impact.md) | How breadth, dependency depth and policy determine the required work |
+| [12 · Test compiler](12-test-compiler.md) | Which test patterns can be transformed and how to prove a legal partition |
 
 ## Scope and vocabulary
 

@@ -1,0 +1,41 @@
+pipeline "contracts" {
+  version = "0.1"
+  pool linux { slots = 2 }
+  detector graph { use = "workspace.dependencies" }
+
+  scenario quick {
+    event = local
+    scope = changed
+    granularity = file
+  }
+
+  scenario review {
+    event = pull_request
+    scope = affected
+    granularity = component
+    depth = transitive
+    goal = feedback
+  }
+
+  scenario preview {
+    event = manual
+    scope = affected
+    depth = 1
+    granularity = file
+  }
+
+  scenario integration {
+    event = merge_queue
+    scope = full
+  }
+
+  stage verify {
+    job policy { use = "policy.required" }
+    job regression {
+      use = "tests.workspace"
+      test_plan = verified
+      shards = auto
+      max_shards = 2
+    }
+  }
+}

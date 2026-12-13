@@ -4,10 +4,12 @@
 
 1. Normalize the provider event into a scenario and immutable revision. Check the
    trust requirement before resolving privileged bindings.
-2. Select stages and jobs. An explicit dependency on an excluded producer is an
-   error. Implicit ordering is calculated over selected declarations only.
+2. Select event-eligible stages and jobs. An explicit dependency on an event-excluded
+   producer is an error. Apply [change selection](11-impact.md) within that set,
+   keeping prerequisites and policy checks. Preserve required ordering.
 3. Form the Cartesian product of axes in identifier order and values in source
-   order. With no axes there is one cell. Split each cell into shards numbered
+   order. With no axes there is one cell. Apply the [test compiler](12-test-compiler.md)
+   where requested. Split each cell into shards numbered
    from zero. Record the chosen count and test manifest before dispatch.
 4. Assign stable instance keys using the digest of the canonical tuple of
    logical ID, sorted axis pairs, shard index and shard count. An attempt number is

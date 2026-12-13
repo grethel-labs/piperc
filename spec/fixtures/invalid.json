@@ -30,5 +30,41 @@
   {
     "expected": "P400",
     "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { use = \"release.sign\" effect = sign } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request scope = nearby } stage check { job a { run = [\"echo\"] } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request scope = changed depth = 1 } stage check { job a { run = [\"echo\"] } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request scope = full granularity = file } stage check { job a { run = [\"echo\"] } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request scope = affected depth = 0 } stage check { job a { run = [\"echo\"] } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request scope = affected depth = \"1\" } stage check { job a { run = [\"echo\"] } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request scope = changed granularity = module } stage check { job a { run = [\"echo\"] } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request } stage check { job a { run = [\"pytest\"] test_plan = verified } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request } stage check { job a { use = \"tests.all\" test_plan = native shards = 2 } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 2 } scenario review { event = pull_request } stage check { job a { use = \"tests.all\" test_plan = guess } } }"
   }
 ]

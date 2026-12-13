@@ -39,6 +39,22 @@ The runner profile for this example supplies both commands. The longer
 shards, cleanup and a release gate. The [adapter example](spec/examples/adapters.ci)
 separates the required checks from the tools that provide them.
 
+## How much work does a change require?
+
+Choose [changed files, neighboring consumers or the full suite](spec/11-impact.md)
+per scenario. A narrow feedback run cannot stand in for a broader required gate.
+The [test compiler](spec/12-test-compiler.md) then considers which cases can be
+split safely. Try the synthetic example with Python 3.11 or later.
+
+```sh
+python3 tools/plan_example.py --scope affected --granularity file --depth 1
+python3 tools/plan_example.py --scope full --slots 2 --test-plan verified
+```
+
+The small model shows selection paths and enumerates valid assignments of
+declared test blocks. It assumes the fixture's independence claims. The full
+compiler, source analysis and framework adapters remain design proposals.
+
 ## Design
 
 1. **Describe required outcomes.** State dependencies, permissions and the checks that must pass.

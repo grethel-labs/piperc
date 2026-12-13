@@ -12,7 +12,7 @@ verification and the final decision.
 | `detector` | Read-only inventory and allowed file content | Component roots, languages, relationships, confidence and evidence |
 | `quality`, `security` | Selected components and policy | Required rule IDs, checks and structured findings |
 | `tool`, `build` | Toolchain and typed parameters | Command vectors, environment requirements and outputs |
-| `test` | Frozen test inventory | Partition manifests and normalized test results |
+| `test` | Frozen test inventory, selectors and lifecycle rules | [Case records, decomposition evidence](12-test-compiler.md), partition manifests and normalized results |
 | `optimizer` | Redacted graph and objective | Proposed rewrites with preconditions |
 | `provider` | Verified graph and provider facts | Files, source map, external requirements and diagnostics |
 | `runner` | Ready instance and short-lived lease | Attempt, usage and completion events |

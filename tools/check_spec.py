@@ -1,5 +1,6 @@
 """Check the draft's examples and reference data without executing pipeline code."""
 
+from collections import Counter
 import json
 import re
 from graphlib import CycleError, TopologicalSorter
@@ -9,6 +10,8 @@ from xml.etree import ElementTree
 
 from jsonschema import Draft202012Validator
 from lark import Lark, UnexpectedInput
+
+import plan_example as model
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "spec"
@@ -70,6 +73,35 @@ def references(fields, key):
     return [json.loads(val.children[0]) for val in fields[key].children]
 
 
+def check_options(fields, *, scenario):
+    names = ("scope", "granularity") if scenario else ("test_plan",)
+    if any(fields[k].data != "symbol" for k in names if k in fields):
+        raise Diagnostic("P120")
+    if scenario:
+        depth = None
+        if "depth" in fields:
+            value = fields["depth"]
+            if value.data == "integer":
+                depth = int(value.children[0])
+                if depth > 9007199254740991:
+                    raise Diagnostic("P120")
+            elif value.data == "symbol":
+                depth = symbol(fields, "depth")
+            else:
+                raise Diagnostic("P120")
+        try:
+            model.request(symbol(fields, "scope", "full"), depth, symbol(fields, "granularity", None))
+        except ValueError as exc:
+            raise Diagnostic("P120") from exc
+    elif "test_plan" in fields:
+        mode = symbol(fields, "test_plan")
+        if "use" not in fields or mode not in ("native", "partition", "verified"):
+            raise Diagnostic("P120")
+        if mode == "native" and "shards" in fields:
+            if fields["shards"].data != "integer" or symbol(fields, "shards") != "1":
+                raise Diagnostic("P120")
+
+
 def check_source(source):
     try:
         tree = GRAMMAR.parse(source)
@@ -77,6 +109,9 @@ def check_source(source):
         return "P100"
     try:
         _, root = unpack(tree.children[1:])
+        for (kind, _), (fields, _) in root.items():
+            if kind == "scenario":
+                check_options(fields, scenario=True)
         trusted = {
             name for (kind, name), (fields, _) in root.items()
             if kind == "scenario" and symbol(fields, "trusted") == "true"
@@ -93,6 +128,7 @@ def check_source(source):
                     continue
                 if ("run" in fields) == ("use" in fields):
                     raise Diagnostic("P120")
+                check_options(fields, scenario=False)
                 if "run" in fields:
                     args = fields["run"]
                     if (args.data != "array" or not args.children
@@ -120,7 +156,7 @@ def check_examples():
     sources = sorted((SPEC / "examples").glob("*.ci"))
     examples = [path.read_text() for path in sources]
     examples += re.findall(r"```text\n(pipeline .*?)```", (ROOT / "README.md").read_text(), re.S)
-    require(len(examples) >= 4, "Missing source examples")
+    require(len(examples) >= 5, "Missing source examples")
     for source in examples:
         require(check_source(source) == "OK", f"Unexpected example failure: {source}")
     invalid = read_json("fixtures/invalid.json")
@@ -184,6 +220,81 @@ def check_schedules(data):
         print(f"{goal}: {max(ends.values())} seconds, {len(findings)} early findings")
 
 
+def valid_manifest(data, shards):
+    expected = Counter(
+        group["id"] + "/" + key for group in data["groups"] for key, _ in group["cases"]
+    )
+    if any(not shard for shard in shards) or Counter(x for s in shards for x in s) != expected:
+        return False
+    for group in data["groups"]:
+        if group["pattern"] == "ordered":
+            ordered = [group["id"] + "/" + key for key, _ in group["cases"]]
+            if not any(row[i:i + len(ordered)] == ordered for row in shards for i in range(len(row))):
+                return False
+    return True
+
+
+def check_small_graphs():
+    """Compare breadth-first selection to repeated set expansion on three vertices."""
+    vertices = ("a", "b", "c")
+    edges = [(u, v) for u, v in product(vertices, repeat=2) if u != v]
+    inventory = {v: v for v in vertices}
+    groups = [{"id": v, "unit": v} for v in vertices]
+    count = 0
+    for flags in product((False, True), repeat=len(edges)):
+        graph = [edge for edge, flag in zip(edges, flags) if flag]
+        for mask in product((False, True), repeat=len(vertices)):
+            seeds = {v for v, flag in zip(vertices, mask) if flag}
+            data = dict(units=inventory, edges=graph, groups=groups, changed=seeds)
+            expected = seeds.copy()
+            for limit in (0, 1, 2, "transitive"):
+                if limit == 0:
+                    actual = model.select(data, "changed", granularity="file")
+                else:
+                    actual = model.select(data, "affected", limit, "file")
+                require(actual.keys() == expected, f"Closure mismatch on {graph}, {seeds}, {limit}")
+                expected = expected | {v for u, v in graph if u in expected}
+                count += 1
+    print(f"Small graph selection comparisons: {count}")
+
+
+def check_test_planning():
+    data = read_json("fixtures/test-plan.json")
+    direct = {"policy", "order"}
+    all_groups = {g["id"] for g in data["groups"]}
+    for level in ("file", "component"):
+        seeds = direct | ({"address"} if level == "component" else set())
+        require(model.select(data, "changed", None, level).keys() == seeds, level)
+        expected = seeds | {"sdk"}
+        require(model.select(data, "affected", 1, level).keys() == expected, "depth 1")
+        for limit in (2, 20, None, "transitive"):
+            cycle = dict(data, edges=data["edges"] + [["web/cart", "schema/order"]])
+            reached = model.select(cycle, "affected", limit, level)
+            require(reached.keys() == expected | {"cart"}, "cycle or depth mismatch")
+            require(len(reached["cart"]) == 3, "missing path")
+    for patch in ({"changed": None}, {"changed": ["unknown"]}, {"incomplete": True}):
+        widened = model.select({**data, **patch}, "changed")
+        require(widened.keys() == all_groups, "unsafe fallback")
+    require(model.select(dict(data, changed=[]), "affected").keys() == {"policy"}, "empty diff")
+    for mode, seconds, work in (("native", 58, 58), ("partition", 38, 60), ("verified", 30, 60)):
+        result = model.plan(data, mode=mode)
+        require((result["finish_s"], result["slot_seconds"]) == (seconds, work), mode)
+        require(valid_manifest(data, result["shards"]), "invalid partition")
+        durations = {g["id"] + "/" + k: t for g in data["groups"] for k, t in g["cases"]}
+        loads = [data["startup_s"] + sum(durations[k] for k in row) for row in result["shards"]]
+        require((max(loads), sum(loads)) == (seconds, work), "manifest timing")
+    original = model.plan(data)["shards"][0]
+    require(not valid_manifest(data, [[original[1], *original[1:]]]), "duplicate")
+    i = original.index("sdk/create")
+    require(not valid_manifest(data, [original[:i+1], original[i+1:]]), "split sequence")
+    require(not valid_manifest(data, [original[::-1]]), "reversed sequence")
+    uncertain = json.loads(model.FIXTURE.read_text())
+    for group in uncertain["groups"]:
+        group.pop("evidence", None)
+    require(model.plan(uncertain, mode="verified")["finish_s"] == 38, "unguarded rewrite")
+    print("Impact closure, fallback, ordered cases and partitions: 58 / 38 / 30 seconds")
+
+
 def main():
     for path in [*ROOT.glob("*.md"), *SPEC.rglob("*.md")]:
         body = path.read_text()
@@ -196,6 +307,8 @@ def main():
             json.loads(snippet, object_pairs_hook=unique_pairs)
     ElementTree.parse(ROOT / "assets/brand/icon.svg")
     check_examples()
+    check_test_planning()
+    check_small_graphs()
     validate_fixture("adapter", "adapter")
     check_schedules(validate_fixture("schedule", "schedules"))
     targets = read_json("targets.json")

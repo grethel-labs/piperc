@@ -21,6 +21,13 @@ All front ends MUST use the same policy decisions, graph semantics and verifier.
 | `piperc reproduce <attempt>` | Reconstruct an isolated attempt without privileged effects |
 | `piperc profile` | Preview proposed changes to the historical snapshot |
 
+For `plan` and `simulate`, accept `--scope`, `--depth` and `--granularity`
+as [typed selection overrides](11-impact.md). The corresponding plan and
+simulation requests accept the same keys in a `selection` object. CLI, API
+and MCP responses include requested scope, effective obligations, selection
+paths, unresolved frontier and gate eligibility. Reject selection overrides
+on `run --plan`. A different scope requires a new plan digest.
+
 A JSON result includes protocol version, request ID, status, diagnostics, input
 digest and available output digests. Machine output goes to stdout. Progress
 and human-readable errors go to stderr. Stable exit codes are 0 for success,

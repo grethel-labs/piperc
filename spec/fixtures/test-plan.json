@@ -1,0 +1,108 @@
+{
+  "units": {
+    "schema/order": "schema",
+    "schema/address": "schema",
+    "sdk/client": "sdk",
+    "web/cart": "web",
+    "docs/page": "docs"
+  },
+  "edges": [
+    [
+      "schema/order",
+      "sdk/client"
+    ],
+    [
+      "sdk/client",
+      "web/cart"
+    ]
+  ],
+  "changed": [
+    "schema/order"
+  ],
+  "startup_s": 2,
+  "groups": [
+    {
+      "id": "policy",
+      "always": true,
+      "pattern": "opaque",
+      "cases": [
+        [
+          "required",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "order",
+      "unit": "schema/order",
+      "pattern": "table",
+      "evidence": "independent_rows",
+      "cases": [
+        [
+          "valid",
+          12
+        ],
+        [
+          "empty",
+          10
+        ],
+        [
+          "tax",
+          8
+        ],
+        [
+          "currency",
+          6
+        ]
+      ]
+    },
+    {
+      "id": "address",
+      "unit": "schema/address",
+      "pattern": "opaque",
+      "cases": [
+        [
+          "zip",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "sdk",
+      "unit": "sdk/client",
+      "pattern": "ordered",
+      "cases": [
+        [
+          "create",
+          5
+        ],
+        [
+          "read",
+          3
+        ]
+      ]
+    },
+    {
+      "id": "cart",
+      "unit": "web/cart",
+      "pattern": "opaque",
+      "cases": [
+        [
+          "buy",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "docs",
+      "unit": "docs/page",
+      "pattern": "opaque",
+      "cases": [
+        [
+          "links",
+          2
+        ]
+      ]
+    }
+  ]
+}

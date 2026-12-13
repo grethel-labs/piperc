@@ -10,11 +10,13 @@ python3 -m venv .venv
 ```
 
 The [checker](../tools/check_spec.py) checks relative Markdown links, parses
-the README example and the three source fixtures, tests selected negative cases,
+the README example and the source fixtures, tests selected negative cases,
 validates both JSON schemas and their sample records, checks the catalog and
 recomputes the two reference schedules. Its small syntax-tree visitor covers
 only duplicate declarations, command shape, selected references, explicit
-cycles and one trust condition. It does not execute repository jobs, resolve
+cycles, scope and test-plan options and one trust condition. The
+[reference model](../tools/plan_example.py) also checks synthetic selection
+and partition examples with declared assumptions. It does not execute repository jobs, resolve
 real plugins, implement the complete type system or certify a platform.
 
 ## Test vectors for a compiler
@@ -54,6 +56,29 @@ of comparing localized prose.
 | P02 | A renderer generates identical input twice | Same files, names, source maps and manifest digests |
 | P03 | One multi-target export fails | No partial replacement under atomic mode |
 | P04 | Dynamic imported Groovy affects delivery | Explicit migration gap, no automatic promotion |
+
+## Selection and test compilation
+
+Use [impact.ci](examples/impact.ci) for syntax and [the inventory](fixtures/test-plan.json)
+for the reference model. Additional conformance requirements for real adapters follow.
+
+| ID | Input or injected event | Required observation |
+| --- | --- | --- |
+| I01 | Changed file versus component | Include the sibling only for component scope |
+| I02 | Depth 1, 2 and transitive on a cycle | Shortest distances, monotone selection, termination |
+| I03 | Missing base, stale inventory or unmapped input | Widen conservatively and record why |
+| I04 | Deleted producer or rename across roots | Consider old and new consumers |
+| I05 | Restricted review submitted to a full gate | Widen or refuse. No false success |
+| I06 | Override an affected scenario with full | Clear inherited depth and granularity |
+| I07 | Consumer selected at the boundary | Keep every execution prerequisite |
+| C01 | Full inventory with two slots | Reproduce 58, 38 and 30 s under the three contracts |
+| C02 | Table without independence evidence | Keep rows intact |
+| C03 | Duplicate a case while dropping another | Reject even with equal counts |
+| C04 | Reverse ordered SDK steps or split the sequence | Reject the partition |
+| C05 | A failed row aborts the original loop | Preserve original failure semantics or keep it opaque |
+| C06 | Discovery and execution manifests differ | No passing verdict until reconciled |
+| C07 | Matrix parameter repeated intentionally | Distinct IDs for each repetition and cell |
+| C08 | More fixed shards than legal blocks | Report P310 before dispatch |
 
 ## Provider acceptance
 
