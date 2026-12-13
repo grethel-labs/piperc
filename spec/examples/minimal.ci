@@ -1,0 +1,8 @@
+pipeline "hello" {
+  version = "0.1"
+  pool local { slots = 1 }
+  scenario check { event = manual }
+  stage test {
+    job hello { run = ["echo", "hello"] }
+  }
+}

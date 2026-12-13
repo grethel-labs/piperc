@@ -1,0 +1,21 @@
+pipeline "component_checks" {
+  version = "0.1"
+  pool linux { slots = 6 }
+  scenario review { event = pull_request goal = feedback scope = affected }
+  scenario nightly { event = schedule scope = full }
+  detector packages { use = "workspace.packages" }
+  binding lint {
+    use = "quality.lint"
+    providers = ["tools.oxlint", "tools.eslint"]
+    strategy = cover
+    rules = ["imports", "unused", "project_rules"]
+  }
+  stage check {
+    job style { use = "quality.lint" inputs = ["web/**"] }
+    job test {
+      run = ["./ci/test"]
+      matrix runtime { values = ["22", "24"] }
+      matrix database { values = ["pg", "sqlite"] }
+    }
+  }
+}

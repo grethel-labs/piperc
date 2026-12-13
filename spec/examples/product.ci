@@ -1,0 +1,60 @@
+pipeline "workbench" {
+  version = "0.1"
+  pool linux { slots = 4 cpu_millis = 8000 memory_mib = 16384 }
+
+  scenario review {
+    event = pull_request
+    goal = feedback
+    horizon_s = 120
+    failure = collect
+  }
+  scenario integrate { event = merge_queue goal = fastest }
+  scenario ship { event = release goal = cheapest trusted = true }
+
+  stage quality {
+    job lint { run = ["uv", "run", "--locked", "ruff", "check", "."] }
+    job types { run = ["uv", "run", "--locked", "mypy"] }
+  }
+
+  stage build {
+    mode = dependency
+    job web {
+      run = ["./ci/build-web"]
+      produces = ["dist"]
+    }
+  }
+
+  stage tests {
+    job unit { run = ["uv", "run", "--locked", "pytest"] }
+    job browser {
+      consumes = ["build.web/dist"]
+      use = "browser.playwright"
+      shards = auto
+      max_shards = 8
+      timeout_s = 600
+    }
+  }
+
+  stage delivery {
+    mode = strict
+    scenarios = [ship]
+    job sign {
+      use = "release.sign"
+      consumes = ["build.web/dist"]
+      produces = ["signed"]
+      effect = sign
+      approval = "production"
+    }
+    job publish {
+      consumes = ["delivery.sign/signed"]
+      use = "release.publish"
+      effect = publish
+      lock = "production"
+    }
+  }
+
+  stage reports {
+    mode = finally
+    job summary { use = "reports.summary" required = false }
+  }
+}

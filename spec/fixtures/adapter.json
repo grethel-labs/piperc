@@ -1,0 +1,10 @@
+{
+  "protocol": "0.1",
+  "id": "tools.oxlint",
+  "kind": "tool",
+  "version": "0.1.0",
+  "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "runtime": "container",
+  "capabilities": {"quality.lint": ["imports", "unused"]},
+  "grants": ["workspace.read", "reports.write"]
+}

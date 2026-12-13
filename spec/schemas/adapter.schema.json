@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "id", "kind", "version", "digest", "runtime", "capabilities", "grants"],
+  "properties": {
+    "protocol": {"const": "0.1"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+    "kind": {"enum": ["detector", "quality", "security", "tool", "build", "test", "optimizer", "provider", "runner", "cache", "artifact", "policy", "release", "deployment", "reporter", "notification", "telemetry"]},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "runtime": {"enum": ["process", "wasm", "container", "service"]},
+    "capabilities": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"},
+      "additionalProperties": {"$ref": "#/$defs/names"}
+    },
+    "grants": {"$ref": "#/$defs/names"}
+  },
+  "$defs": {
+    "names": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

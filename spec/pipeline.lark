@@ -1,0 +1,13 @@
+start: "pipeline" STRING "{" item* "}"
+?item: field | block
+field: NAME "=" value
+block: NAME NAME "{" item* "}"
+?value: STRING -> string
+      | UINT -> integer
+      | NAME -> symbol
+      | "[" [value ("," value)* [","]] "]" -> array
+NAME: /[a-z][a-z0-9_]*/
+UINT: /0|[1-9][0-9]*/
+STRING: /"(?:[^"\\\x00-\x1f]|\\(?:["\\\/bfnrt]|u[0-9a-fA-F]{4}))*"/
+%ignore /[ \t\r\n]+/
+%ignore /#[^\r\n]*/

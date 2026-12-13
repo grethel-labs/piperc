@@ -1,0 +1,34 @@
+[
+  {
+    "expected": "P100",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { run = [\"echo\" } } }"
+  },
+  {
+    "expected": "P110",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { run = [\"echo\"] run = [\"pwd\"] } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { run = [\"echo\"] use = \"foo.bar\" } } }"
+  },
+  {
+    "expected": "P120",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { run = [] } } }"
+  },
+  {
+    "expected": "P200",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { run = [\"echo\"] needs = [\"check.missing\"] } } }"
+  },
+  {
+    "expected": "P210",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { run = [\"echo\"] after = [\"check.a\"] } } }"
+  },
+  {
+    "expected": "P210",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { run = [\"echo\"] needs = [\"check.b\"] } job b { run = [\"pwd\"] needs = [\"check.a\"] } } }"
+  },
+  {
+    "expected": "P400",
+    "source": "pipeline \"bad\" { version = \"0.1\" pool host { slots = 1 } scenario review { event = pull_request } stage check { job a { use = \"release.sign\" effect = sign } } }"
+  }
+]
