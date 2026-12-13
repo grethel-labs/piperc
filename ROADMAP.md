@@ -1,6 +1,47 @@
 # Roadmap
 
-The repository starts with a draft specification. The milestones below are acceptance criteria for future work.
+A developer should spend less time waiting, rerunning builds and discovering
+one failure per push. A team should know which change helped and what it cost.
+An existing repository should be able to start with a read-only report.
+
+## First milestones
+
+1. **Locate the delay.** Separate time spent waiting for capacity, preparing
+   environments, compiling, testing, transferring artifacts and reporting results.
+   Start with the [local timing report](tools/ci_timing.py) and the
+   [OpsTend sample](studies/opstend.md). Add dependency edges and attempt history
+   before attributing causes across arbitrary workflows.
+2. **Improve the slowest required path.** For the first sample, compare browser
+   partitions on the same revisions. Include runner startup and duplicated setup.
+   Keep the simplest plan that improves elapsed time within the runner budget.
+3. **Reduce repeated work.** Measure setup repeated across jobs, cache misses,
+   duplicated builds, obsolete runs and identical work across PR and merge.
+   Require verified inputs, isolation and policy approval for any reuse.
+4. **Reduce the number of feedback cycles.** Measure time to useful failures,
+   independent findings in the first two minutes, flaky retries and wasted work.
+   Preserve real failures and continue independent checks where useful.
+5. **Make adoption incremental.** Offer an explained, reviewable change to an
+   existing pipeline. Measure again, show regressions and keep rollback simple.
+   Validate across repositories and providers before generalizing a rule.
+
+## How to decide what to build
+
+Rank problems by frequency and time developers actually wait. Track runner
+consumption separately. A job that overlaps a longer job may be a cost target
+without affecting merge time. Look at slow outliers as well as typical runs.
+For each experiment record its hypothesis, affected checks, baseline, matched
+candidate, uncertainty and rollback conditions. Account for cancelled and
+failed runs. Reject a speedup that drops required evidence or masks a failure.
+
+Try a native workflow adjustment before introducing a new runtime dependency.
+Use the proposed test compiler, solver or a tool replacement when measurements
+show a remaining bottleneck and an equivalence check is available. The language
+and integration catalog are options for delivering improvements. No migration
+to a new language is required to use the timing report.
+
+## Engineering acceptance criteria
+
+These are capabilities to draw on as experiments justify them.
 
 | Milestone | Evidence needed |
 | --- | --- |

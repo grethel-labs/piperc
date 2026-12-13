@@ -296,7 +296,7 @@ def check_test_planning():
 
 
 def main():
-    for path in [*ROOT.glob("*.md"), *SPEC.rglob("*.md")]:
+    for path in [*ROOT.glob("*.md"), *SPEC.rglob("*.md"), *(ROOT / "studies").glob("*.md")]:
         body = path.read_text()
         for target in re.findall(r"\]\(([^)]+)\)", body):
             if target.startswith("https://"):

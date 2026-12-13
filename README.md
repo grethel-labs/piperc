@@ -1,11 +1,34 @@
 <p align="center"><img src="assets/brand/icon.svg" width="100" alt="piperc"></p>
 <h1 align="center">piperc</h1>
-<p align="center"><strong>One CI/CD language. A different execution plan for each platform and workload.</strong></p>
+<p align="center"><strong>Find what makes CI slow. Get reliable results sooner.</strong></p>
 
-**Specification draft 0.1.** This repository contains a language design, examples,
-machine-readable contracts and conformance cases. There is no compiler release yet.
+piperc aims to shorten the wait for a trustworthy pull request, merge or release
+decision while keeping required checks intact. Start with the workflow you already
+run. Measure where the time goes, try one change and compare the results.
 
-[Read the specification](spec/README.md) · [Explore a pipeline](spec/examples/product.ci) · [Compare schedules](spec/04-scheduling.md) · [Browse targets](spec/07-targets.md)
+**Status** · The [local timing report](tools/ci_timing.py) works on exported
+GitHub Actions jobs. The portable language and optimizing compiler are at
+[specification draft 0.1](spec/README.md). There is no compiler release yet.
+
+[Priorities](ROADMAP.md) · [First measurements](studies/opstend.md) · [Pipeline example](spec/examples/product.ci) · [Target profiles](spec/07-targets.md)
+
+## What is holding up the last check?
+
+In [twelve OpsTend runs](studies/opstend.md), browser tests finished last every
+time. In one run the final status job then took another 279 seconds to start.
+Investigate test duration and dispatch delays separately.
+
+For a workflow with a single final job that waits for the other checks, export
+one completed attempt and analyze it locally. Supply your own repository, run
+ID, attempt number and exact final job name. Python 3.11+ is sufficient.
+
+```sh
+gh api --paginate --slurp "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" > jobs.json
+python3 tools/ci_timing.py --gate "$FINAL_JOB" jobs.json
+```
+
+The report uses job and step timestamps. It never runs project code. See the
+[measurement guide](studies/opstend.md) for grouping, assumptions and limitations.
 
 ## Which job gets the next runner?
 
